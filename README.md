@@ -1,5 +1,7 @@
 # 📜🗡️ DungeonView
 
+Acesse o DungeonView: https://soluc.org/dungeonview
+
 **DungeonView** é uma aplicação web progressiva (PWA) desenvolvida para projeção de mapas de RPG de mesa em projetores, TVs ou mesas digitais. Focado na imersão e agilidade durante as sessões, o aplicativo permite que o Mestre (GM) ajuste o enquadramento, a escala dos *tiles* e os efeitos climáticos em tempo real sem interromper o fluxo da narrativa.
 
 ---
@@ -27,49 +29,6 @@ Para agilizar a operação do Mestre durante a sessão, o **DungeonView** conta 
 | `Setas Direcionais` | Deslocar o tabuleiro (Cima, Baixo, Esquerda, Direita) |
 | `H` | Exibir ou ocultar o painel de controles flutuante |
 | `ESC` | Fechar o painel de controles ou sair do modo de projeção |
-
----
-
-## 🏗️ Arquitetura de Projeção
-
-O sistema utiliza um pipeline único de transformação (`MapTransform`) baseado em transformações CSS (`scale` e `translate`) para evitar conflitos entre zoom e deslocamento, mantendo a sincronia entre o mapa e seus efeitos locais, enquanto isola a iluminação global:
-
-```text
-ProjectionView
-├── ProjectionViewport
-│   ├── MapTransform          # Aplica Zoom e Pan sincronizados
-│   │   ├── MapLayer          # Imagem base do tabuleiro/mapa
-│   │   ├── WeatherLayer      # Efeitos climáticos ancorados ao cenário
-│   │   └── AmbientLayer      # Elementos ambientais locais
-│   └── GlobalLightingLayer   # Iluminação, sombras e relâmpagos globais (independente de escala)
-└── FloatingControls
-    ├── HamburgerButton       # Gatilho discreto e translúcido
-    └── ControlsPanel
-        ├── ZoomControls
-        ├── PanControls
-        ├── ResetView
-        └── BackToConfiguration
-```
-
----
-
-## 🚀 Como Executar
-
-1. **Clone o repositório:**
-   ```bash
-   git clone https://github.com/marcosmorise/dungeonview.git
-   cd dungeonview
-   ```
-
-2. **Instale as dependências e inicie o servidor local:**
-   *(Adapte os comandos abaixo caso utilize apenas arquivos estáticos ou um bundler específico)*
-   ```bash
-   npm install
-   npm run dev
-   ```
-
-3. **Acesse no navegador:**
-   Abra o endereço local exibido no terminal (ex: `http://localhost:5173` ou `http://localhost:3000`). Para melhor experiência em mesas presenciais, utilize o modo de tela cheia do navegador (`F11`) ou instale como PWA.
 
 ---
 
