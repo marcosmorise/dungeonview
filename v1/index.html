@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0d13">
+  <meta name="description" content="DungeonView — Aplicativo de projeção de mapas de RPG e efeitos ambientais para mesas presenciais.">
+  <title>DungeonView — Projeção de RPG</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle' font-size='120'>📜</text><text x='50%' y='55%' text-anchor='middle' dominant-baseline='middle' font-size='120' transform='scale(0.85 0.85) translate(35 20)'>🗡️</text></svg>">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- ================= TELA DE CONFIGURAÇÃO ================= -->
+  <main id="config-view" class="config-view" aria-label="Configuração da Cena">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="120">📜</text>
+            <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="120" transform="scale(0.85 0.85) translate(35 20)">🗡️</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>DungeonView</h1>
+          <p>Projeção de Mapas &amp; Ambientação para Mesa de RPG</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-install-pwa" class="btn btn-secondary hidden" type="button">
+          Instalar PWA
+        </button>
+        <button id="btn-start-projection" class="btn btn-primary" type="button">
+          Iniciar Projeção
+        </button>
+      </div>
+    </header>
+
+    <div class="config-layout">
+      <!-- Coluna de Controles -->
+      <section class="config-panels" aria-label="Opções da Cena">
+        <!-- 1. Mapa e Grade -->
+        <article class="card">
+          <h2>1. Mapa do Tabuleiro (MapLayer)</h2>
+
+          <div class="field-group">
+            <label for="preset-map-select">Mapas prontos (offline)</label>
+            <select id="preset-map-select">
+              <option value="crypt">Masmorra da Cripta Antiga</option>
+              <option value="forest">Clareira da Floresta Sombria</option>
+              <option value="arcane">Câmara do Observatório Arcano</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="map-file-input">Carregar imagem do mapa</label>
+            <div id="map-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Arraste uma imagem ou clique para selecionar">
+              <input id="map-file-input" type="file" accept="image/*">
+              <span>Arraste um arquivo aqui ou clique para escolher (PNG, JPG, WEBP, SVG)</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group grow">
+              <label for="map-url-input">Ou usar URL da imagem</label>
+              <input id="map-url-input" type="url" placeholder="https://exemplo.com/mapa.jpg">
+            </div>
+            <button id="btn-load-url" class="btn btn-secondary align-end" type="button">Carregar</button>
+          </div>
+
+          <div class="field-group">
+            <div class="orientation-header">
+              <label>Orientação do mapa</label>
+              <span id="map-orientation-label" class="orientation-badge">0°</span>
+            </div>
+            <div class="orientation-controls" role="group" aria-label="Girar e espelhar mapa">
+              <button id="btn-rotate-left" class="btn btn-secondary btn-sm" type="button" data-map-action="rotate-left" title="Girar 90° anti-horário">↺ -90°</button>
+              <button id="btn-rotate-right" class="btn btn-secondary btn-sm" type="button" data-map-action="rotate-right" title="Girar 90° horário">↻ +90°</button>
+              <button id="btn-flip-x" class="btn btn-secondary btn-sm" type="button" data-map-action="flip-x" aria-pressed="false" title="Espelhar horizontalmente">⇄ Espelhar H</button>
+              <button id="btn-flip-y" class="btn btn-secondary btn-sm" type="button" data-map-action="flip-y" aria-pressed="false" title="Espelhar verticalmente">⇅ Espelhar V</button>
+              <button id="btn-reset-orientation" class="btn btn-ghost btn-sm" type="button" data-map-action="reset" title="Restaurar orientação original">Resetar</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="toggle-row">
+            <label class="switch-label" for="grid-enabled">
+              <input id="grid-enabled" type="checkbox" checked>
+              <span>Exibir grade de tiles para calibração</span>
+            </label>
+          </div>
+
+          <div class="field-grid-3" id="grid-options">
+            <div class="field-group">
+              <label for="grid-size">Tamanho tile (px): <strong id="grid-size-val">48</strong></label>
+              <input id="grid-size" type="range" min="16" max="160" step="2" value="48">
+            </div>
+            <div class="field-group">
+              <label for="grid-opacity">Opacidade: <strong id="grid-opacity-val">28%</strong></label>
+              <input id="grid-opacity" type="range" min="5" max="90" step="1" value="28">
+            </div>
+            <div class="field-group">
+              <label for="grid-color">Cor da grade</label>
+              <input id="grid-color" type="color" value="#ffffff">
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Camadas no Sistema de Coordenadas do Mapa -->
+        <article class="card">
+          <h2>2. Camadas Presas ao Mapa (Zoom &amp; Pan sincronizados)</h2>
+          <p class="card-hint">
+            Efeitos que acompanham exatamente a escala e o deslocamento do mapa para manter alinhamento com o cenário.
+          </p>
+
+          <div class="field-row">
+            <div class="field-group grow">
+              <label for="weather-effect">Clima localizado (WeatherLayer)</label>
+              <select id="weather-effect">
+                <option value="none">Nenhum</option>
+                <option value="ground-mist">Névoa rasteira sobre o terreno</option>
+                <option value="ash-embers">Brasas e cinzas flutuantes</option>
+                <option value="spores">Esporos místicos</option>
+                <option value="snow-drift">Flocos de neve no terreno</option>
+              </select>
+            </div>
+            <div class="field-group w-140">
+              <label for="weather-intensity">Intensidade: <strong id="weather-intensity-val">55%</strong></label>
+              <input id="weather-intensity" type="range" min="10" max="100" step="5" value="55">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field-row">
+            <div class="field-group grow">
+              <label for="ambient-preset">Iluminação pontual (AmbientLayer)</label>
+              <select id="ambient-preset">
+                <option value="torch">Tocha (Âmbar cintilante)</option>
+                <option value="campfire">Fogueira (Laranja intenso)</option>
+                <option value="arcane">Runa Arcana (Azul/Violeta)</option>
+                <option value="poison">Brilho Tóxico (Verde)</option>
+              </select>
+            </div>
+            <div class="field-group w-140">
+              <label for="ambient-intensity">Brilho: <strong id="ambient-intensity-val">75%</strong></label>
+              <input id="ambient-intensity" type="range" min="10" max="100" step="5" value="75">
+            </div>
+          </div>
+
+          <div class="ambient-actions">
+            <span class="hint-inline">Clique na prévia ao lado para posicionar luzes no mapa.</span>
+            <button id="btn-clear-lights" class="btn btn-ghost btn-sm" type="button">Limpar pontos de luz</button>
+          </div>
+        </article>
+
+        <!-- 3. Iluminação e Atmosfera Global -->
+        <article class="card">
+          <h2>3. Atmosfera Global (GlobalLightingLayer)</h2>
+          <p class="card-hint">
+            Ocupa a projeção inteira e permanece proporcional mesmo ao ampliar ou mover os tiles do mapa.
+          </p>
+
+          <div class="field-row">
+            <div class="field-group grow">
+              <label for="global-lighting-preset">Iluminação ambiente global</label>
+              <select id="global-lighting-preset">
+                <option value="none">Luz plena (sem filtro)</option>
+                <option value="dusk">Crepúsculo quente</option>
+                <option value="night">Noite azulada</option>
+                <option value="dungeon-dark">Penumbra de masmorra</option>
+                <option value="blood-moon">Lua de sangue</option>
+                <option value="arcane-haze">Bruma arcana</option>
+              </select>
+            </div>
+            <div class="field-group w-140">
+              <label for="global-lighting-intensity">Densidade: <strong id="global-lighting-intensity-val">40%</strong></label>
+              <input id="global-lighting-intensity" type="range" min="0" max="90" step="5" value="40">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group grow">
+              <label for="global-rain">Chuva global na tela</label>
+              <select id="global-rain">
+                <option value="none">Sem chuva</option>
+                <option value="light">Chuva leve</option>
+                <option value="storm">Tempestade intensa</option>
+              </select>
+            </div>
+            <div class="field-group w-140">
+              <label for="global-vignette">Vinheta: <strong id="global-vignette-val">35%</strong></label>
+              <input id="global-vignette" type="range" min="0" max="85" step="5" value="35">
+            </div>
+          </div>
+
+          <div class="toggle-row space-between">
+            <label class="switch-label" for="global-lightning">
+              <input id="global-lightning" type="checkbox">
+              <span>Relâmpagos aleatórios na projeção inteira</span>
+            </label>
+            <button id="btn-trigger-lightning" class="btn btn-secondary btn-sm" type="button">Testar relâmpago</button>
+          </div>
+        </article>
+
+        <!-- 4. Limites e Comportamento de Navegação -->
+        <article class="card">
+          <h2>4. Calibração de Zoom e Deslocamento (Pan)</h2>
+
+          <div class="field-grid-3">
+            <div class="field-group">
+              <label for="zoom-min">Zoom mínimo (%)</label>
+              <input id="zoom-min" type="number" min="15" max="100" step="5" value="30">
+            </div>
+            <div class="field-group">
+              <label for="zoom-max">Zoom máximo (%)</label>
+              <input id="zoom-max" type="number" min="150" max="800" step="25" value="500">
+            </div>
+            <div class="field-group">
+              <label for="pan-step">Passo de seta (px)</label>
+              <input id="pan-step" type="number" min="10" max="200" step="5" value="45">
+            </div>
+          </div>
+
+          <div class="toggle-row space-between">
+            <label class="switch-label" for="pan-clamp-enabled">
+              <input id="pan-clamp-enabled" type="checkbox" checked>
+              <span>Limitar pan para manter o mapa visível</span>
+            </label>
+            <div class="field-inline">
+              <label for="pan-visible-margin">Margem mínima (px):</label>
+              <input id="pan-visible-margin" type="number" min="20" max="400" step="10" value="120">
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="switch-label" for="launch-fullscreen">
+              <input id="launch-fullscreen" type="checkbox">
+              <span>Entrar em tela cheia automaticamente ao iniciar projeção</span>
+            </label>
+          </div>
+        </article>
+      </section>
+
+      <!-- Coluna de Prévia Interativa -->
+      <aside class="preview-column" aria-label="Prévia da Cena">
+        <div class="card preview-card">
+          <div class="preview-header">
+            <div>
+              <h2>Prévia da Cena</h2>
+              <p class="card-hint">Clique sobre o mapa para adicionar pontos de luz (ou clique em um marcador para removê-lo).</p>
+            </div>
+            <span id="scene-transform-badge" class="badge">Zoom: 100% · Pan: 0, 0</span>
+          </div>
+
+          <div id="config-preview-stage" class="config-preview-stage">
+            <canvas id="config-preview-map" class="preview-map-canvas" aria-label="Prévia do mapa selecionado"></canvas>
+            <canvas id="config-preview-grid" class="preview-overlay"></canvas>
+            <canvas id="config-preview-weather" class="preview-overlay"></canvas>
+            <div id="config-preview-lights" class="preview-lights-layer"></div>
+          </div>
+
+          <div class="preview-footer">
+            <span id="light-count-label">0 pontos de luz posicionados</span>
+            <span id="map-dimensions-label">Dimensões: —</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ================= TELA DE EXECUÇÃO / PROJEÇÃO ================= -->
+  <section id="projection-view" class="projection-view hidden" aria-label="Projeção do Tabuleiro" aria-hidden="true">
+    <div id="projection-viewport" class="projection-viewport">
+      <div id="map-transform" class="map-transform">
+        <div id="map-layer" class="map-layer">
+          <canvas id="projection-map-canvas" class="map-canvas" aria-label="Mapa projetado"></canvas>
+          <canvas id="projection-grid-canvas" class="layer-canvas"></canvas>
+        </div>
+        <div id="weather-layer" class="weather-layer" aria-hidden="true">
+          <canvas id="weather-canvas" class="layer-canvas"></canvas>
+        </div>
+        <div id="ambient-layer" class="ambient-layer" aria-hidden="true">
+          <canvas id="ambient-canvas" class="layer-canvas"></canvas>
+        </div>
+      </div>
+
+      <div id="global-lighting-layer" class="global-lighting-layer" aria-hidden="true">
+        <div id="global-tint-overlay" class="global-tint-overlay"></div>
+        <canvas id="global-rain-canvas" class="layer-canvas"></canvas>
+        <div id="global-vignette-overlay" class="global-vignette-overlay"></div>
+        <div id="global-lightning-overlay" class="global-lightning-overlay"></div>
+      </div>
+    </div>
+
+    <div id="floating-controls" class="floating-controls">
+      <button
+        id="hamburger-button"
+        class="hamburger-button"
+        type="button"
+        aria-label="Abrir controles do tabuleiro"
+        aria-expanded="false"
+        aria-controls="controls-panel"
+        title="Controles do tabuleiro (H)"
+      >
+        <span class="hamburger-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <aside
+        id="controls-panel"
+        class="controls-panel hidden"
+        role="dialog"
+        aria-label="Controles de navegação e escala do tabuleiro"
+      >
+        <div class="panel-header">
+          <span class="panel-title">Controles do Tabuleiro</span>
+          <span id="zoom-readout" class="zoom-readout">100%</span>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Visualização</span>
+          <div class="zoom-controls">
+            <button id="btn-zoom-out" class="ctrl-btn" type="button" title="Zoom Out (-)" aria-label="Reduzir zoom">−</button>
+            <button id="btn-zoom-in" class="ctrl-btn" type="button" title="Zoom In (+)" aria-label="Aumentar zoom">+</button>
+          </div>
+          <div class="reset-view">
+            <button id="btn-reset-zoom" class="ctrl-btn ctrl-btn-wide" type="button" title="Restaurar zoom padrão (0)">
+              Restaurar zoom
+            </button>
+            <button id="btn-center-board" class="ctrl-btn ctrl-btn-wide" type="button" title="Centralizar tabuleiro">
+              Centralizar tabuleiro
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Deslocamento (Pan)</span>
+          <div class="pan-controls" role="group" aria-label="Mover tabuleiro">
+            <div class="pan-spacer"></div>
+            <button id="btn-pan-up" class="ctrl-btn" type="button" data-pan="up" title="Mover para cima (Seta Cima)" aria-label="Mover para cima">▲</button>
+            <div class="pan-spacer"></div>
+
+            <button id="btn-pan-left" class="ctrl-btn" type="button" data-pan="left" title="Mover para a esquerda (Seta Esquerda)" aria-label="Mover para a esquerda">◀</button>
+            <div class="pan-center-dot" aria-hidden="true"></div>
+            <button id="btn-pan-right" class="ctrl-btn" type="button" data-pan="right" title="Mover para a direita (Seta Direita)" aria-label="Mover para a direita">▶</button>
+
+            <div class="pan-spacer"></div>
+            <button id="btn-pan-down" class="ctrl-btn" type="button" data-pan="down" title="Mover para baixo (Seta Baixo)" aria-label="Mover para baixo">▼</button>
+            <div class="pan-spacer"></div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Orientação do Mapa</span>
+          <div class="orientation-panel-controls" role="group" aria-label="Girar e espelhar mapa na projeção">
+            <button id="btn-proj-rotate-left" class="ctrl-btn ctrl-btn-wide" type="button" data-map-action="rotate-left" title="Girar 90° anti-horário">↺ −90°</button>
+            <button id="btn-proj-rotate-right" class="ctrl-btn ctrl-btn-wide" type="button" data-map-action="rotate-right" title="Girar 90° horário">↻ +90°</button>
+            <button id="btn-proj-flip-x" class="ctrl-btn ctrl-btn-wide" type="button" data-map-action="flip-x" aria-pressed="false" title="Espelhar horizontalmente">⇄ Esp. H</button>
+            <button id="btn-proj-flip-y" class="ctrl-btn ctrl-btn-wide" type="button" data-map-action="flip-y" aria-pressed="false" title="Espelhar verticalmente">⇅ Esp. V</button>
+          </div>
+        </div>
+
+        <div class="panel-section back-to-configuration">
+          <button id="btn-back-config" class="ctrl-btn ctrl-btn-danger" type="button">
+            Voltar à configuração
+          </button>
+        </div>
+
+        <div class="shortcuts-help">
+          <span><kbd>+</kbd>/<kbd>−</kbd> Zoom</span>
+          <span><kbd>0</kbd> Padrão</span>
+          <span><kbd>Setas</kbd> Mover</span>
+          <span><kbd>H</kbd> Menu</span>
+          <span><kbd>ESC</kbd> Fechar/Sair</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <script defer src="./js/state.js"></script>
+  <script defer src="./js/sample-maps.js"></script>
+  <script defer src="./js/layers.js"></script>
+  <script defer src="./js/viewport.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
